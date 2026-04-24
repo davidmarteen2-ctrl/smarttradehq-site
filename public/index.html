@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartTradeHQ — D.S.P.</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Courier New',monospace;background:#04010f;color:#e8f4ff;min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;padding:16px;max-width:580px;margin:0 auto}
+.card{background:rgba(10,5,30,0.85);border:1px solid rgba(0,255,255,0.15);border-radius:16px;backdrop-filter:blur(20px);padding:18px;margin-bottom:12px}
+.btn{border:1px solid;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;width:100%}
+.btn-cyan{background:rgba(0,238,255,0.1);color:#00eeff;border-color:rgba(0,238,255,0.4)}
+.btn-purple{background:rgba(191,0,255,0.1);color:#bf00ff;border-color:rgba(191,0,255,0.4)}
+.btn-green{background:rgba(0,255,136,0.1);color:#00ff88;border-color:rgba(0,255,136,0.4)}
+.btn-red{background:rgba(255,45,107,0.1);color:#ff2d6b;border-color:rgba(255,45,107,0.4)}
+.btn-gray{background:rgba(255,255,255,0.05);color:#5a7a9a;border-color:rgba(255,255,255,0.1)}
+input,select,textarea{width:100%;background:rgba(0,238,255,0.05);border:1px solid rgba(0,255,255,0.15);border-radius:8px;padding:9px 11px;font-size:13px;color:#e8f4ff;font-family:inherit;outline:none;box-sizing:border-box}
+.tab-row{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1;padding:9px 4px;border:1px solid rgba(0,255,255,0.15);border-radius:8px;cursor:pointer;font-weight:700;font-size:11px;background:rgba(0,238,255,0.02);color:#5a7a9a;font-family:inherit;transition:all 0.2s}
+.tab.active{background:rgba(0,238,255,0.15);color:#00eeff;border-color:#00eeff}
+.stat-card{background:rgba(10,5,30,0.85);border:1px solid rgba(0,255,255,0.15);border-radius:12px;padding:12px 14px}
+.stat-label{font-size:9px;color:#5a7a9a;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.stat-val{font-size:18px;font-weight:800;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.badge{font-size:11px;border-radius:6px;padding:2px 8px;font-weight:700}
+.glow-cyan{text-shadow:0 0 10px #00eeff,0 0 20px #00eeff40}
+.glow-green{text-shadow:0 0 10px #00ff88,0 0 20px #00ff8840}
+.glow-red{text-shadow:0 0 10px #ff2d6b,0 0 20px #ff2d6b40}
+.glow-gold{text-shadow:0 0 10px #FFD600,0 0 20px #FFD60040}
+.mini-box{background:rgba(0,238,255,0.04);border:1px solid rgba(0,255,255,0.1);border-radius:8px;padding:6px 8px;text-align:center}
+.mini-label{font-size:9px;color:#5a7a9a}
+.mini-val{font-size:12px;font-weight:700;color:#e8f4ff}
+#login{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+.login-box{width:100%;max-width:380px}
+.logo-title{font-size:36px;font-weight:900;background:linear-gradient(135deg,#00eeff,#bf00ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;line-height:1}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div id="login">
+  <div class="login-box">
+    <div style="text-align:center;margin-bottom:32px">
+      <div style="font-size:12px;color:#00eeff;letter-spacing:6px;font-weight:700;margin-bottom:8px">SMARTTRADEHQ</div>
+      <div class="logo-title">D.S.P.</div>
+      <div style="font-size:11px;color:#5a7a9a;letter-spacing:3px;margin-top:6px">DECEPTICONSWING POWERCORE</div>
+      <div id="clock" style="font-size:12px;color:#00ff88;margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <button class="btn btn-cyan" onclick="goClient()" style="margin-bottom:16px;padding:14px;font-size:14px">👁 CLIENT ACCESS — VIEW LIVE FEED</button>
+      <div style="border-top:1px solid rgba(0,255,255,0.1);padding-top:16px">
+        <div style="font-size:10px;color:#5a7a9a;letter-spacing:3px;margin-bottom:10px;text-align:center">TRADER AUTHENTICATION</div>
+        <input type="password" id="pinInput" placeholder="ENTER PIN ●●●●" style="text-align:center;letter-spacing:4px;font-size:16px;margin-bottom:8px" onkeydown="if(event.key==='Enter')loginTrader()"/>
+        <div id="pinErr" style="color:#ff2d6b;font-size:11px;text-align:center;margin-bottom:8px;display:none">⚠ ACCESS DENIED</div>
+        <button class="btn btn-purple" onclick="loginTrader()" style="padding:13px;font-size:14px">🔐 INITIATE TRADER SESSION</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:12px;font-size:10px;color:#5a7a9a;letter-spacing:2px">SECURED · LIVE DATA · MYFXBOOK CONNECTED</div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(0,255,255,0.1)">
+    <div>
+      <div style="font-size:9px;color:#5a7a9a;letter-spacing:3px">SMARTTRADEHQ · D.S.P.</div>
+      <div style="font-size:16px;font-weight:900;background:linear-gradient(90deg,#00eeff,#bf00ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent" id="viewTitle">⚡ COMMAND CENTER</div>
+      <div id="liveStatus" style="font-size:10px;color:#00ff88"></div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-cyan" onclick="fetchData()" style="width:auto;padding:7px 12px;font-size:12px" id="refreshBtn">🔄</button>
+      <button class="btn btn-gray" onclick="logout()" style="width:auto;padding:7px 12px;font-size:12px">EXIT</button>
+    </div>
+  </div>
+
+  <div id="errorBanner" style="display:none" class="card" style="border-color:rgba(255,45,107,0.4)"></div>
+  <div id="loadingBanner" style="display:none" class="card">
+    <div style="color:#00eeff;font-size:12px;text-align:center;letter-spacing:2px">⟳ FETCHING LIVE DATA...</div>
+  </div>
+
+  <div id="statsRow" class="grid3" style="margin-bottom:14px;display:none"></div>
+  <div id="openBanner" style="display:none" class="card" style="border-color:rgba(255,214,0,0.4);margin-bottom:14px"></div>
+
+  <div class="tab-row" id="tabRow"></div>
+  <div id="tabContent"></div>
+</div>
+
+<script>
+const ACCOUNT_ID = "11996572";
+const TRADER_PIN = "1234";
+let isTrader = false;
+let sessionKey = null;
+let accountInfo = null;
+let openTrades = [];
+let history = [];
+let signals = [];
+let currentTab = "live";
+let clockInt;
+
+// Load signals
+try { signals = JSON.parse(localStorage.getItem("dsp_signals_v3") || "[]"); } catch(e) { signals = []; }
+const saveSignals = () => localStorage.setItem("dsp_signals_v3", JSON.stringify(signals));
+
+// Clock
+const updateClock = () => {
+  const el = document.getElementById("clock");
+  const ls = document.getElementById("liveStatus");
+  const t = new Date().toLocaleTimeString("en-GB");
+  if(el) el.textContent = "⬤ SYSTEM ONLINE · " + t;
+  if(ls) ls.textContent = "⬤ LIVE · " + t;
+};
+clockInt = setInterval(updateClock, 1000);
+updateClock();
+
+// Canvas animation
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+let particles = [];
+let animT = 0;
+const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+resize();
+window.addEventListener("resize", resize);
+for(let i=0;i<60;i++) particles.push({x:Math.random()*1200,y:Math.random()*900,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,size:Math.random()*1.5+.5,color:Math.random()>.5?"#00eeff":"#bf00ff",alpha:Math.random()*.6+.2});
+const drawBg = () => {
+  animT++;
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const gs=60,off=(animT*.3)%gs;
+  ctx.strokeStyle="rgba(0,238,255,0.04)";ctx.lineWidth=.5;
+  for(let x=-gs+off;x<w+gs;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=-gs+off;y<h+gs;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  const sy=(animT*1.5)%(h+200)-100;
+  const sg=ctx.createLinearGradient(0,sy-60,0,sy+60);
+  sg.addColorStop(0,"transparent");sg.addColorStop(.5,"rgba(0,238,255,0.04)");sg.addColorStop(1,"transparent");
+  ctx.fillStyle=sg;ctx.fillRect(0,sy-60,w,120);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fillStyle=p.color+Math.floor(p.alpha*255).toString(16).padStart(2,"0");ctx.fill();
+  });
+  for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){
+    const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<120){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(0,238,255,${.12*(1-d/120)})`;ctx.lineWidth=.5;ctx.stroke();}
+  }
+  requestAnimationFrame(drawBg);
+};
+drawBg();
+
+// API
+const api = async (action, extra="") => {
+  const res = await fetch(`/api/myfxbook?action=${action}${extra}`);
+  return res.json();
+};
+
+const connect = async () => {
+  showLoading(true);
+  try {
+    const data = await api("login");
+    if(!data.error && data.session) {
+      sessionKey = data.session;
+      await fetchData();
+    } else { showError("MyFXBook login failed. Check credentials."); }
+  } catch(e) { showError("Cannot reach API. Check Netlify function."); }
+  showLoading(false);
+};
+
+const fetchData = async () => {
+  if(!sessionKey) return;
+  showLoading(true);
+  document.getElementById("refreshBtn").textContent="⟳";
+  try {
+    const [accRes, openRes, histRes] = await Promise.all([
+      api("accounts", `&session=${sessionKey}`),
+      api("open", `&session=${sessionKey}&id=${ACCOUNT_ID}`),
+      api("history", `&session=${sessionKey}&id=${ACCOUNT_ID}`)
+    ]);
+    if(accRes && !accRes.error && accRes.accounts) {
+      accountInfo = accRes.accounts.find(a=>String(a.id)===ACCOUNT_ID) || accRes.accounts[0];
+    }
+    if(openRes && !openRes.error) openTrades = openRes.openTrades || [];
+    if(histRes && !histRes.error) history = (histRes.history||[]).slice(0,50);
+    renderStats();
+    renderTab();
+    document.getElementById("errorBanner").style.display="none";
+  } catch(e) { showError("Data fetch failed."); }
+  showLoading(false);
+  document.getElementById("refreshBtn").textContent="🔄";
+};
+
+const showLoading = (v) => document.getElementById("loadingBanner").style.display = v?"block":"none";
+const showError = (msg) => { const el=document.getElementById("errorBanner"); el.style.display="block"; el.innerHTML=`<div style="color:#ff2d6b;font-size:12px">⚠ ${msg}</div>`; };
+
+const fmt = n => isNaN(parseFloat(n))?"—":parseFloat(n).toFixed(2);
+const fmtM = n => { const v=parseFloat(n); return isNaN(v)?"—":(v>=0?"+":"-")+"$"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2}); };
+const fmtP = n => isNaN(parseFloat(n))?"—":parseFloat(n).toFixed(2)+"%";
+
+const renderStats = () => {
+  if(!accountInfo) return;
+  const row = document.getElementById("statsRow");
+  row.style.display="grid";
+  const gain = parseFloat(accountInfo.gain)||0;
+  row.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Balance</div><div class="stat-val glow-gold">$${parseFloat(accountInfo.balance||0).toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Equity</div><div class="stat-val glow-cyan">$${parseFloat(accountInfo.equity||0).toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Gain</div><div class="stat-val ${gain>=0?"glow-green":"glow-red"}">${fmtP(gain)}</div></div>
+  `;
+  const ob = document.getElementById("openBanner");
+  if(openTrades.length>0){
+    const totalPnl = openTrades.reduce((a,t)=>a+(parseFloat(t.profit)||0),0);
+    ob.style.display="block";
+    ob.style.borderColor="rgba(255,214,0,0.4)";
+    ob.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:12px;font-weight:700;color:#FFD600" class="glow-gold">⬤ ${openTrades.length} POSITION${openTrades.length>1?"S":""} LIVE</div><div style="font-size:12px;color:${totalPnl>=0?"#00ff88":"#ff2d6b"};font-weight:700">${fmtM(totalPnl)}</div></div>`;
+  } else { ob.style.display="none"; }
+};
+
+const tradeCard = t => {
+  const dir=t.action||t.type||"";
+  const p=parseFloat(t.profit);
+  const pc=p>=0?"#00ff88":"#ff2d6b";
+  return `<div class="card" style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="display:flex;gap:6px;align-items:center">
+        <span style="font-weight:800;color:#00eeff;font-size:14px" class="glow-cyan">${t.symbol||t.pair||""}</span>
+        <span class="badge" style="background:${dir==="Buy"?"rgba(0,255,136,0.2)":"rgba(255,45,107,0.2)"};color:${dir==="Buy"?"#00ff88":"#ff2d6b"}">${dir}</span>
+      </div>
+      <span style="font-size:14px;font-weight:800;color:${pc}">${fmtM(t.profit)}</span>
+    </div>
+    <div class="grid3">
+      <div class="mini-box"><div class="mini-label">OPEN</div><div class="mini-val">${t.openPrice||t.open||"—"}</div></div>
+      <div class="mini-box"><div class="mini-label">CLOSE</div><div class="mini-val">${t.closePrice||t.close||"Live"}</div></div>
+      <div class="mini-box"><div class="mini-label">PIPS</div><div class="mini-val">${fmt(t.pips)}</div></div>
+    </div>
+    ${t.openTime?`<div style="font-size:10px;color:#5a7a9a;margin-top:8px">🕒 ${t.openTime}</div>`:""}
+  </div>`;
+};
+
+const sigCard = s => {
+  const statusColor = s.status==="Active"?"#FFD600":s.status==="Win"?"#00ff88":"#ff2d6b";
+  const statusLabel = s.status==="Active"?"⬤ LIVE":s.status==="Win"?"✅ WIN":s.status==="Loss"?"❌ LOSS":"〰 BE";
+  return `<div class="card" style="margin-bottom:10px;border-color:${s.status==="Active"?"rgba(255,214,0,0.4)":"rgba(0,255,255,0.15)"}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:15px;font-weight:800;color:#00eeff" class="glow-cyan">${s.pair}</span>
+        <span class="badge" style="background:${s.direction==="Buy"?"rgba(0,255,136,0.2)":"rgba(255,45,107,0.2)"};color:${s.direction==="Buy"?"#00ff88":"#ff2d6b"}">${s.direction}</span>
+        <span class="badge" style="background:${statusColor}22;color:${statusColor}">${statusLabel}</span>
+      </div>
+      <div style="font-size:10px;color:#5a7a9a">${s.time} · ${s.date}</div>
+    </div>
+    <div class="grid4" style="margin-bottom:${s.tp2||s.tp3?"6px":"0"}">
+      <div class="mini-box"><div class="mini-label">ENTRY</div><div class="mini-val">${s.entry||"—"}</div></div>
+      <div class="mini-box"><div class="mini-label">SL</div><div class="mini-val">${s.sl||"—"}</div></div>
+      <div class="mini-box"><div class="mini-label">TP1</div><div class="mini-val">${s.tp1||"—"}</div></div>
+      <div class="mini-box"><div class="mini-label">RISK</div><div class="mini-val">${s.risk||"—"}%</div></div>
+    </div>
+    ${s.tp2||s.tp3?`<div class="grid2" style="margin-bottom:6px">
+      ${s.tp2?`<div class="mini-box"><div class="mini-label">TP2</div><div class="mini-val" style="color:#00eeff">${s.tp2}</div></div>`:""}
+      ${s.tp3?`<div class="mini-box"><div class="mini-label">TP3</div><div class="mini-val" style="color:#FFD600">${s.tp3}</div></div>`:""}
+    </div>`:""}
+    ${s.note?`<div style="font-size:11px;color:#5a7a9a;font-style:italic;border-top:1px solid rgba(0,255,255,0.1);padding-top:8px;margin-top:4px">📊 ${s.note}</div>`:""}
+    ${isTrader&&s.status==="Active"?`<div style="display:flex;gap:6px;margin-top:10px">
+      <button class="btn btn-green" style="padding:7px;font-size:11px" onclick="markSig(${s.id},'Win')">✅ WIN</button>
+      <button class="btn btn-red" style="padding:7px;font-size:11px" onclick="markSig(${s.id},'Loss')">❌ LOSS</button>
+      <button class="btn btn-gray" style="padding:7px;font-size:11px" onclick="markSig(${s.id},'BE')">〰 BE</button>
+    </div>`:""}
+  </div>`;
+};
+
+const markSig = (id, status) => { signals=signals.map(s=>s.id===id?{...s,status}:s); saveSignals(); renderTab(); };
+
+let showSigForm = false;
+const sigFormHTML = () => !isTrader?"":!showSigForm?
+  `<button class="btn btn-purple" style="margin-bottom:14px;padding:12px;font-size:13px" onclick="toggleSigForm()">📡 POST NEW SIGNAL</button>`:
+  `<button class="btn btn-gray" style="margin-bottom:10px;padding:10px;font-size:12px" onclick="toggleSigForm()">✕ CANCEL</button>
+  <div class="card" style="border-color:rgba(191,0,255,0.3);margin-bottom:14px">
+    <div style="font-size:10px;color:#bf00ff;letter-spacing:3px;margin-bottom:12px">NEW SIGNAL BROADCAST</div>
+    <div class="grid2" style="margin-bottom:10px">
+      <div><div style="font-size:10px;color:#5a7a9a;margin-bottom:4px">PAIR</div>
+      <select id="sf_pair"><option>NAS100</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>XAUUSD</option><option>GBPJPY</option></select></div>
+      <div><div style="font-size:10px;color:#5a7a9a;margin-bottom:4px">DIRECTION</div>
+      <select id="sf_dir"><option>Buy</option><option>Sell</option></select></div>
+      <div><div style="font-size:10px;color:#5a7a9a;margin-bottom:4px">ENTRY</div><input type="number" id="sf_entry" placeholder="—"/></div>
+      <div><div style="font-size:10px;color:#5a7a9a;margin-bottom:4px">STOP LOSS</div><input type="number" id="sf_sl" placeholder="—"/></div>
+      <div><div style="font-size:10px;color:#5a7a9a;margin-bottom:4px">TP1</div><input type="number" id="sf_tp1" placeholder="—"/></div>
+      <div><div style="font-size:10px;color:#5a7a9a;margin-bottom:4px">TP2</div><input type="number" id="sf_tp2" placeholder="—"/></div>
+      <div><div style="font-size:10px;color:#5a7a9a;margin-bottom:4px">TP3</div><input type="number" id="sf_tp3" placeholder="—"/></div>
+      <div><div style="font-size:10px;color:#5a7a9a;margin-bottom:4px">RISK %</div><input type="number" id="sf_risk" value="0.5"/></div>
+    </div>
+    <div style="margin-bottom:12px"><div style="font-size:10px;color:#5a7a9a;margin-bottom:4px">ANALYSIS NOTE</div>
+    <textarea id="sf_note" rows="2" placeholder="Market context..."></textarea></div>
+    <button class="btn btn-green" style="padding:12px;font-size:13px" onclick="postSignal()">📡 BROADCAST SIGNAL</button>
+  </div>`;
+
+const toggleSigForm = () => { showSigForm=!showSigForm; renderTab(); };
+
+const postSignal = () => {
+  const entry = document.getElementById("sf_entry")?.value;
+  if(!entry) return;
+  signals.unshift({id:Date.now(),pair:document.getElementById("sf_pair").value,direction:document.getElementById("sf_dir").value,entry,sl:document.getElementById("sf_sl").value,tp1:document.getElementById("sf_tp1").value,tp2:document.getElementById("sf_tp2").value,tp3:document.getElementById("sf_tp3").value,risk:document.getElementById("sf_risk").value,note:document.getElementById("sf_note").value,time:new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),date:new Date().toLocaleDateString(),status:"Active"});
+  saveSignals(); showSigForm=false; renderTab();
+};
+
+const renderTab = () => {
+  const content = document.getElementById("tabContent");
+  if(currentTab==="live"){
+    if(openTrades.length===0) content.innerHTML=`<div class="card" style="text-align:center;padding:30px"><div style="font-size:24px;margin-bottom:8px">🎯</div><div style="color:#5a7a9a;font-size:12px;letter-spacing:2px">NO ACTIVE POSITIONS</div><div style="color:#5a7a9a;font-size:10px;margin-top:4px">AWAITING NY SESSION · 2PM–4PM WAT</div></div>`;
+    else content.innerHTML=openTrades.map(tradeCard).join("");
+  } else if(currentTab==="signals"){
+    content.innerHTML=sigFormHTML()+(signals.length===0?`<div class="card" style="text-align:center;padding:30px"><div style="font-size:24px;margin-bottom:8px">📡</div><div style="color:#5a7a9a;font-size:12px;letter-spacing:2px">NO SIGNALS BROADCASTED YET</div></div>`:signals.map(sigCard).join(""));
+  } else if(currentTab==="history"){
+    content.innerHTML=`<div style="font-size:10px;color:#5a7a9a;letter-spacing:2px;margin-bottom:10px">TRADE HISTORY — LAST 50 CLOSED</div>`+(history.length===0?`<div class="card" style="text-align:center;padding:20px;color:#5a7a9a;font-size:12px">NO HISTORY LOADED</div>`:history.map(tradeCard).join(""));
+  } else if(currentTab==="stats"&&isTrader&&accountInfo){
+    content.innerHTML=`<div class="grid2">${[["ACCOUNT",accountInfo.name||"FLIPS","#FFD600"],["BROKER",accountInfo.broker||"Exness","#e8f4ff"],["BALANCE","$"+parseFloat(accountInfo.balance||0).toLocaleString(),"#00ff88"],["PROFIT",fmtM(accountInfo.profit),parseFloat(accountInfo.profit)>=0?"#00ff88":"#ff2d6b"],["GAIN %",fmtP(accountInfo.gain),parseFloat(accountInfo.gain)>=0?"#00ff88":"#ff2d6b"],["DRAWDOWN",fmtP(accountInfo.drawdown),"#ff2d6b"],["AVG WIN",fmtM(accountInfo.avgWin),"#00ff88"],["AVG LOSS",fmtM(accountInfo.avgLoss),"#ff2d6b"],["TOTAL TRADES",accountInfo.trades||"—","#00eeff"],["OPEN NOW",openTrades.length,"#FFD600"]].map(([l,v,c])=>`<div class="stat-card"><div class="stat-label">${l}</div><div class="stat-val" style="color:${c};font-size:16px">${v}</div></div>`).join("")}</div>`;
+  }
+};
+
+const renderTabs = () => {
+  const tabs = [["live","🟡 LIVE"],["signals","📡 SIGNALS"],["history","📋 HISTORY"]];
+  if(isTrader) tabs.push(["stats","📊 STATS"]);
+  document.getElementById("tabRow").innerHTML=tabs.map(([id,label])=>`<button class="tab ${currentTab===id?"active":""}" onclick="setTab('${id}')">${label}</button>`).join("");
+};
+
+const setTab = (id) => { currentTab=id; renderTabs(); renderTab(); };
+
+const goClient = () => {
+  isTrader=false;
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("viewTitle").textContent="📡 LIVE FEED";
+  renderTabs(); renderTab(); renderStats();
+  connect();
+};
+
+const loginTrader = () => {
+  const pin=document.getElementById("pinInput").value;
+  if(pin===TRADER_PIN){
+    isTrader=true;
+    document.getElementById("pinErr").style.display="none";
+    document.getElementById("login").style.display="none";
+    document.getElementById("app").style.display="block";
+    document.getElementById("viewTitle").textContent="⚡ COMMAND CENTER";
+    renderTabs(); renderTab();
+    connect();
+    setInterval(fetchData,60000);
+  } else { document.getElementById("pinErr").style.display="block"; }
+};
+
+const logout = () => {
+  document.getElementById("login").style.display="flex";
+  document.getElementById("app").style.display="none";
+  document.getElementById("pinInput").value="";
+  isTrader=false; sessionKey=null;
+};
+</script>
+</body>
+</html>

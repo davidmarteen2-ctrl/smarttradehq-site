@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartTradeHQ — Trade Smarter. Profit Consistently.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg:#02000d;--bg2:#04011a;--gold:#f5a623;--gold2:#fbbf24;
+  --gold-dim:rgba(245,166,35,0.12);--gold-glow:rgba(245,166,35,0.35);
+  --blue:#0ea5e9;--blue2:#38bdf8;--blue-dim:rgba(14,165,233,0.1);
+  --blue-glow:rgba(14,165,233,0.3);--green:#34d399;--red:#f87171;
+  --white:#f0f4ff;--muted:#475569;--muted2:#7c8db5;
+  --border:rgba(255,255,255,0.06);--border-g:rgba(245,166,35,0.2);
+  --border-b:rgba(14,165,233,0.2);--glass:rgba(255,255,255,0.03);
+  --glass2:rgba(255,255,255,0.055);
+  --font-display:'Syne',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--font-body);overflow-x:hidden;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.25;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E")}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(14,165,233,0.08) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 80% 60%,rgba(245,166,35,0.05) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 20% 80%,rgba(99,102,241,0.06) 0%,transparent 60%)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),var(--blue));border-radius:4px}
+::selection{background:rgba(245,166,35,0.3)}
+
+.t-display{font-family:var(--font-display);font-weight:800;letter-spacing:-2px;line-height:0.95}
+.t-label{font-size:0.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted2)}
+.grad-gold{background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,#fff7ed 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-blue{background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-full{background:linear-gradient(135deg,var(--gold),var(--gold2),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.outline-text{-webkit-text-fill-color:transparent;-webkit-text-stroke:1px rgba(245,166,35,0.5)}
+
+.btn-gold{display:inline-flex;align-items:center;gap:0.5rem;background:linear-gradient(135deg,var(--gold),#e8920f);color:#000;font-family:var(--font-display);font-weight:700;font-size:0.88rem;letter-spacing:0.5px;padding:0.85rem 2rem;border-radius:6px;border:none;cursor:pointer;text-decoration:none;box-shadow:0 0 40px rgba(245,166,35,0.3),0 4px 20px rgba(0,0,0,0.5);transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden}
+.btn-gold::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.25),transparent 60%);opacity:0;transition:opacity 0.3s}
+.btn-gold:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 0 60px rgba(245,166,35,0.5),0 8px 30px rgba(0,0,0,0.5)}
+.btn-gold:hover::before{opacity:1}
+.btn-ghost{display:inline-flex;align-items:center;gap:0.5rem;background:var(--glass);color:var(--white);font-family:var(--font-body);font-weight:600;font-size:0.88rem;letter-spacing:0.3px;padding:0.85rem 2rem;border-radius:6px;border:1px solid var(--border-b);cursor:pointer;text-decoration:none;backdrop-filter:blur(12px);transition:all 0.3s}
+.btn-ghost:hover{background:var(--blue-dim);border-color:var(--blue);transform:translateY(-2px);box-shadow:0 0 30px rgba(14,165,233,0.2)}
+
+.glass{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:16px;position:relative}
+.glass::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);border-radius:50%}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:rgba(2,0,13,0.5);backdrop-filter:blur(30px) saturate(150%);border-bottom:1px solid var(--border);transition:all 0.4s}
+nav.scrolled{background:rgba(2,0,13,0.92);box-shadow:0 8px 60px rgba(0,0,0,0.6)}
+.nav-logo{display:flex;align-items:center;gap:0.6rem;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:1.2rem;letter-spacing:-0.5px}
+.nav-logo-mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--gold),#e8920f);display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 0 20px rgba(245,166,35,0.4)}
+.nav-pill{display:flex;align-items:center;gap:0.5rem;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);padding:0.3rem 0.8rem;border-radius:100px;font-size:0.7rem;font-weight:700;color:var(--green);letter-spacing:0.5px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:livepulse 1.8s infinite}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.6)}}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--muted2);text-decoration:none;font-size:0.83rem;font-weight:500;transition:color 0.2s;letter-spacing:0.3px}
+.nav-links a:hover{color:var(--white)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer}
+.hamburger span{width:22px;height:1.5px;background:var(--white);border-radius:2px;transition:0.3s}
+
+#hero{position:relative;height:100vh;min-height:700px;display:flex;align-items:center;overflow:hidden}
+#hero-canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%}
+#hero::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 70% 100% at 50% 50%,transparent 40%,rgba(2,0,13,0.7) 100%),linear-gradient(to bottom,rgba(2,0,13,0.3) 0%,transparent 20%,transparent 70%,rgba(2,0,13,0.9) 100%)}
+.hero-content{position:relative;z-index:5;width:100%;max-width:1300px;margin:0 auto;padding:0 5%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4rem;padding-top:64px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:0.6rem;padding:0.45rem 1rem;border-radius:100px;background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:2rem;backdrop-filter:blur(10px)}
+.hero-h1{font-family:var(--font-display);font-size:clamp(3rem,5.5vw,5.5rem);font-weight:800;line-height:0.95;letter-spacing:-3px;margin-bottom:1.8rem}
+.hero-sub{font-size:1.05rem;color:var(--muted2);font-weight:400;line-height:1.75;max-width:480px;margin-bottom:2.5rem}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:3rem}
+.hero-trust{display:flex;gap:2rem;flex-wrap:wrap;padding-top:2rem;border-top:1px solid var(--border)}
+.ht-item{display:flex;align-items:center;gap:0.5rem;font-size:0.78rem;color:var(--muted2)}
+.ht-icon{color:var(--green)}
+.scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:0.6rem;font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);animation:scrollhint 2s ease-in-out infinite}
+.scroll-hint-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--gold),transparent)}
+@keyframes scrollhint{0%,100%{opacity:0.4;transform:translateX(-50%) translateY(0)}50%{opacity:1;transform:translateX(-50%) translateY(8px)}}
+
+#stats{position:relative;z-index:10;background:rgba(4,1,26,0.95);border-top:1px solid var(--border);border-bottom:1px solid var(--border);backdrop-filter:blur(20px)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);max-width:100%}
+.stat-cell{padding:2.8rem 3rem;border-right:1px solid var(--border);position:relative;overflow:hidden;transition:background 0.4s}
+.stat-cell:last-child{border-right:none}
+.stat-cell::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--blue));transform:scaleX(0);transform-origin:left;transition:transform 0.8s cubic-bezier(0.16,1,0.3,1)}
+.stat-cell:hover{background:rgba(245,166,35,0.03)}
+.stat-cell:hover::after{transform:scaleX(1)}
+.stat-pre{font-size:0.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem}
+.stat-num{font-family:var(--font-display);font-size:clamp(2rem,3vw,2.8rem);font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:0.4rem}
+.stat-num.g{background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-num.w{color:var(--white)}
+.stat-label{color:var(--muted2);font-size:0.8rem;font-weight:500}
+
+section{padding:7rem 5%;position:relative;z-index:5}
+.section-wrap{max-width:1200px;margin:0 auto}
+.sec-eyebrow{display:inline-flex;align-items:center;gap:0.6rem;padding:0.35rem 1rem;border-radius:100px;background:rgba(245,166,35,0.07);border:1px solid var(--border-g);font-size:0.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;backdrop-filter:blur(8px)}
+.sec-title{font-family:var(--font-display);font-size:clamp(2.2rem,4vw,3.5rem);font-weight:800;letter-spacing:-2px;line-height:1.0;margin-bottom:1rem}
+.sec-sub{color:var(--muted2);font-size:0.98rem;max-width:500px;line-height:1.75}
+
+.reveal{opacity:0;transform:translateY(50px);transition:opacity 0.9s cubic-bezier(0.16,1,0.3,1),transform 0.9s cubic-bezier(0.16,1,0.3,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+#how{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;position:relative;margin-top:4rem}
+.steps-grid::before{content:'';position:absolute;top:44px;left:calc(12.5% + 24px);right:calc(12.5% + 24px);height:1px;background:var(--border);z-index:0}
+.steps-grid::after{content:'';position:absolute;top:44px;left:calc(12.5% + 24px);right:calc(12.5% + 24px);height:1px;z-index:1;background:linear-gradient(90deg,var(--gold),var(--blue));box-shadow:0 0 12px var(--gold);transform:scaleX(0);transform-origin:left;transition:transform 2s cubic-bezier(0.16,1,0.3,1)}
+.steps-grid.lit::after{transform:scaleX(1)}
+.step-card{text-align:center;padding:0 0.5rem;position:relative;z-index:2}
+.step-orb{width:88px;height:88px;border-radius:50%;margin:0 auto 1.8rem;background:rgba(4,1,26,0.9);border:1px solid var(--border);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;font-size:1.5rem;position:relative;transition:all 0.6s cubic-bezier(0.34,1.56,0.64,1)}
+.step-orb::before{content:attr(data-n);position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#000;font-size:0.68rem;font-weight:900;font-family:var(--font-display);display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px rgba(245,166,35,0.6)}
+.step-card.lit .step-orb{border-color:var(--gold);box-shadow:0 0 50px rgba(245,166,35,0.25),inset 0 0 30px rgba(245,166,35,0.05)}
+.step-title{font-family:var(--font-display);font-size:0.95rem;font-weight:700;margin-bottom:0.5rem}
+.step-desc{color:var(--muted2);font-size:0.82rem;line-height:1.65}
+
+#live{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.live-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2.5rem}
+.live-badge{display:flex;align-items:center;gap:0.5rem;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);padding:0.4rem 1rem;border-radius:100px;font-size:0.72rem;font-weight:800;color:var(--green);letter-spacing:1px;text-transform:uppercase}
+.terminal{background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:14px;overflow:hidden;backdrop-filter:blur(20px)}
+.terminal-bar{display:flex;align-items:center;gap:0.5rem;padding:0.8rem 1.2rem;background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border)}
+.term-dot{width:10px;height:10px;border-radius:50%}
+.term-dot:nth-child(1){background:#ff5f57}
+.term-dot:nth-child(2){background:#febc2e}
+.term-dot:nth-child(3){background:#28c840}
+.term-title{margin-left:0.5rem;font-size:0.72rem;color:var(--muted);letter-spacing:0.5px}
+.feed-table{width:100%}
+.feed-head{display:grid;grid-template-columns:0.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 1fr;padding:0.7rem 1.5rem;background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border);font-size:0.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.feed-body{max-height:340px;overflow:hidden;position:relative}
+.feed-body::after{content:'';position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(to top,rgba(4,1,26,0.95),transparent);pointer-events:none;z-index:2}
+.feed-row{display:grid;grid-template-columns:0.8fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 1fr;padding:0.85rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.03);font-size:0.8rem;align-items:center;transition:background 0.3s;animation:feedin 0.5s cubic-bezier(0.16,1,0.3,1)}
+.feed-row:hover{background:rgba(245,166,35,0.03)}
+@keyframes feedin{from{opacity:0;transform:translateX(-20px);background:rgba(245,166,35,0.06)}to{opacity:1;transform:translateX(0);background:transparent}}
+.feed-pair{font-weight:800;font-family:var(--font-display);font-size:0.85rem;letter-spacing:0.5px}
+.feed-dir{display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.6rem;border-radius:4px;font-size:0.72rem;font-weight:800}
+.feed-dir.buy{background:rgba(52,211,153,0.12);color:var(--green);border:1px solid rgba(52,211,153,0.25)}
+.feed-dir.sell{background:rgba(248,113,113,0.1);color:var(--red);border:1px solid rgba(248,113,113,0.25)}
+.feed-profit.pos{color:var(--green);font-weight:700}
+.feed-profit.neg{color:var(--red);font-weight:700}
+.feed-status{display:inline-flex;align-items:center;gap:0.3rem;font-size:0.7rem;font-weight:700;color:var(--muted2);letter-spacing:0.5px}
+.feed-status-dot{width:5px;height:5px;border-radius:50%}
+.open .feed-status-dot{background:var(--gold);box-shadow:0 0 6px var(--gold);animation:livepulse 1.5s infinite}
+.closed .feed-status-dot{background:var(--muted)}
+.feed-time{color:var(--muted);font-size:0.72rem;font-family:'Courier New',monospace}
+.feed-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border)}
+.fs-cell{padding:1.2rem 1.5rem;border-right:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.fs-cell:last-child{border-right:none}
+.fs-label{font-size:0.72rem;color:var(--muted2);font-weight:600;letter-spacing:0.5px}
+.fs-val{font-family:var(--font-display);font-weight:800;font-size:1rem}
+.fs-val.g{color:var(--green)}
+.fs-val.gold{color:var(--gold)}
+
+#register{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%)}
+.reg-wrap{max-width:680px;margin:0 auto}
+.si-outer{display:flex;align-items:center;justify-content:center;margin-bottom:3rem;gap:0}
+.si-item{display:flex;flex-direction:column;align-items:center;gap:0.5rem}
+.si-circle{width:48px;height:48px;border-radius:50%;z-index:1;position:relative;border:1px solid var(--border);background:rgba(4,1,26,0.8);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:0.9rem;color:var(--muted2);transition:all 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+.si-item.active .si-circle{border-color:var(--gold);color:#000;background:var(--gold);box-shadow:0 0 30px rgba(245,166,35,0.5)}
+.si-item.done .si-circle{border-color:var(--green);color:var(--green);background:rgba(52,211,153,0.1)}
+.si-label{font-size:0.68rem;font-weight:700;color:var(--muted);letter-spacing:0.5px;white-space:nowrap;text-transform:uppercase}
+.si-item.active .si-label{color:var(--gold)}
+.si-connector{flex:1;height:1px;background:var(--border);min-width:60px;transition:background 0.5s;margin-bottom:1.2rem}
+.si-connector.done{background:linear-gradient(90deg,var(--green),var(--gold));box-shadow:0 0 8px rgba(52,211,153,0.3)}
+.form-shell{background:var(--glass);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:20px;padding:2.8rem;position:relative;overflow:hidden}
+.form-shell::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),var(--blue2),transparent)}
+.f-step{display:none}
+.f-step.on{display:block}
+.f-step-title{font-family:var(--font-display);font-size:1.2rem;font-weight:800;letter-spacing:-0.5px;margin-bottom:0.3rem}
+.f-step-sub{color:var(--muted2);font-size:0.82rem;margin-bottom:2rem}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.f-group{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1rem}
+.f-label{font-size:0.72rem;font-weight:700;color:var(--muted2);letter-spacing:0.8px;text-transform:uppercase}
+.f-input{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;padding:0.9rem 1.1rem;color:var(--white);font-size:0.88rem;font-family:var(--font-body);outline:none;transition:all 0.3s;backdrop-filter:blur(8px)}
+.f-input:focus{border-color:var(--gold);background:rgba(245,166,35,0.05);box-shadow:0 0 0 3px rgba(245,166,35,0.1)}
+.f-input::placeholder{color:#2d3a55}
+select.f-input option{background:#04011a;color:var(--white)}
+.pay-shell{border-radius:14px;padding:2rem;margin-bottom:1.5rem;background:rgba(245,166,35,0.05);border:1px solid rgba(245,166,35,0.15);position:relative;overflow:hidden}
+.pay-shell::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,166,35,0.7),transparent)}
+.pay-amt{font-family:var(--font-display);font-size:3rem;font-weight:800;letter-spacing:-2px;line-height:1;margin-bottom:0.3rem}
+.pay-sub{color:var(--muted2);font-size:0.8rem;margin-bottom:1rem}
+.pay-network{display:inline-flex;align-items:center;gap:0.5rem;margin-bottom:1.5rem;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.25);color:var(--green);padding:0.3rem 0.8rem;border-radius:100px;font-size:0.7rem;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.wallet-lbl{font-size:0.68rem;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:0.5rem}
+.wallet-row{display:flex;align-items:stretch;gap:0.5rem}
+.wallet-addr{flex:1;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:8px;padding:0.8rem 1rem;font-family:'Courier New',monospace;font-size:0.76rem;color:var(--blue2);word-break:break-all;line-height:1.5;letter-spacing:0.3px}
+.copy-btn{flex-shrink:0;padding:0.8rem 1rem;border-radius:8px;background:rgba(245,166,35,0.1);border:1px solid var(--border-g);color:var(--gold);font-size:0.78rem;font-weight:800;cursor:pointer;transition:all 0.3s;font-family:var(--font-body);white-space:nowrap}
+.copy-btn:hover{background:var(--gold);color:#000;box-shadow:0 0 20px rgba(245,166,35,0.4)}
+.copy-btn.ok{background:rgba(52,211,153,0.15);color:var(--green);border-color:rgba(52,211,153,0.4)}
+.pay-warn{margin-top:1rem;padding:0.8rem 1rem;background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.2);border-radius:8px;font-size:0.75rem;color:#fca5a5;line-height:1.65}
+.rev-row{display:flex;justify-content:space-between;align-items:center;padding:0.85rem 0;border-bottom:1px solid var(--border)}
+.rev-row:last-child{border-bottom:none}
+.rev-k{color:var(--muted2);font-size:0.82rem}
+.rev-v{font-weight:700;font-size:0.88rem}
+.f-tos{padding:1rem;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;font-size:0.78rem;color:var(--muted2);line-height:1.65;margin-bottom:1.5rem}
+.f-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;gap:1rem}
+.f-back{background:transparent;border:1px solid var(--border);color:var(--muted2);padding:0.85rem 1.6rem;border-radius:8px;cursor:pointer;font-weight:600;font-size:0.88rem;font-family:var(--font-body);transition:all 0.3s}
+.f-back:hover{border-color:var(--gold);color:var(--gold)}
+.f-next{background:linear-gradient(135deg,var(--gold),#e8920f);color:#000;border:none;padding:0.85rem 2.2rem;border-radius:8px;cursor:pointer;font-weight:800;font-size:0.9rem;font-family:var(--font-display);letter-spacing:0.3px;box-shadow:0 4px 24px rgba(245,166,35,0.35);transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+.f-next:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 8px 40px rgba(245,166,35,0.55)}
+.f-next:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.f-err{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);color:var(--red);border-radius:8px;padding:0.8rem 1rem;font-size:0.83rem;margin-bottom:1.2rem;display:none}
+.success-wrap{display:none}
+.success-wrap.show{display:block}
+.suc-top{text-align:center;padding:1.5rem 0 2rem}
+.suc-icon{font-size:3rem;margin-bottom:1rem}
+.suc-title{font-family:var(--font-display);font-size:1.8rem;font-weight:800;letter-spacing:-1px;margin-bottom:0.5rem}
+.suc-sub{color:var(--muted2);font-size:0.88rem;line-height:1.7}
+.next-steps{background:rgba(245,166,35,0.05);border:1px solid rgba(245,166,35,0.15);border-radius:14px;padding:1.8rem;margin-top:2rem;position:relative}
+.next-steps::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.next-steps-label{font-size:0.68rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem}
+.ns-item{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.2rem}
+.ns-item:last-child{margin-bottom:0}
+.ns-num{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:900;font-family:var(--font-display)}
+.ns-num.gold{background:var(--gold);color:#000;box-shadow:0 0 15px rgba(245,166,35,0.4)}
+.ns-num.dim{background:rgba(245,166,35,0.15);color:var(--gold);border:1px solid rgba(245,166,35,0.3)}
+.ns-num.grn{background:rgba(52,211,153,0.15);color:var(--green);border:1px solid rgba(52,211,153,0.3)}
+.ns-title{font-weight:700;font-size:0.88rem;margin-bottom:0.2rem}
+.ns-desc{color:var(--muted2);font-size:0.78rem;line-height:1.6}
+.suc-footer{margin-top:1.5rem;padding:0.8rem 1rem;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:8px;font-size:0.73rem;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
+
+footer{background:#010009;border-top:1px solid var(--border);padding:5rem 5% 2.5rem;position:relative;z-index:5}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;max-width:1200px;margin:0 auto 4rem}
+.footer-logo-row{display:flex;align-items:center;gap:0.6rem;margin-bottom:1.2rem}
+.footer-logo-mark{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--gold),#e8920f);display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 0 20px rgba(245,166,35,0.35)}
+.footer-logo-name{font-family:var(--font-display);font-weight:800;font-size:1.2rem;letter-spacing:-0.3px}
+.footer-desc{color:var(--muted);font-size:0.82rem;line-height:1.75;max-width:300px;margin-bottom:1.5rem}
+.socials{display:flex;gap:0.6rem}
+.soc{width:38px;height:38px;border-radius:8px;background:var(--glass);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted2);text-decoration:none;font-size:0.9rem;transition:all 0.3s;backdrop-filter:blur(8px)}
+.soc:hover{background:var(--gold-dim);border-color:var(--border-g);color:var(--gold);transform:translateY(-3px);box-shadow:0 0 20px rgba(245,166,35,0.25)}
+.f-col h4{font-size:0.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);margin-bottom:1.3rem}
+.f-links{list-style:none;display:flex;flex-direction:column;gap:0.75rem}
+.f-links a{color:var(--muted);text-decoration:none;font-size:0.82rem;transition:color 0.2s}
+.f-links a:hover{color:var(--gold)}
+.footer-bottom{max-width:1200px;margin:0 auto;padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;flex-wrap:wrap}
+.f-copy{color:var(--muted);font-size:0.74rem}
+.f-disclaimer{color:#2a3045;font-size:0.7rem;max-width:580px;line-height:1.65}
+.f-disclaimer strong{color:rgba(248,113,113,0.7)}
+
+@media(max-width:1024px){.hero-content{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}.stat-cell:nth-child(2){border-right:none}.stat-cell:nth-child(3){border-top:1px solid var(--border)}.stat-cell:nth-child(4){border-top:1px solid var(--border);border-right:none}.footer-grid{grid-template-columns:1fr 1fr}.feed-head,.feed-row{grid-template-columns:0.8fr 0.8fr 0.8fr 0.8fr 1fr}.feed-head span:nth-child(5),.feed-row span:nth-child(5),.feed-head span:nth-child(6),.feed-row span:nth-child(6){display:none}}
+@media(max-width:768px){nav{padding:0 4%}.nav-links,nav>.btn-gold{display:none}.hamburger{display:flex}.mob-nav{display:none;position:fixed;top:64px;left:0;right:0;z-index:998;background:rgba(2,0,13,0.97);backdrop-filter:blur(30px);border-bottom:1px solid var(--border);padding:1.5rem 5%;flex-direction:column;gap:0}.mob-nav.open{display:flex}.mob-nav a{color:var(--muted2);text-decoration:none;font-weight:600;font-size:1rem;padding:0.9rem 0;border-bottom:1px solid var(--border);transition:color 0.2s}.mob-nav a:hover{color:var(--gold)}.mob-nav .btn-gold{margin-top:1rem;text-align:center;justify-content:center}.steps-grid{grid-template-columns:1fr 1fr;gap:2rem}.steps-grid::before,.steps-grid::after{display:none}.f-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr;gap:2rem}.footer-bottom{flex-direction:column}section{padding:5rem 5%}.hero-h1{font-size:clamp(2.6rem,8vw,4rem);letter-spacing:-2px}.feed-head,.feed-row{grid-template-columns:0.9fr 0.8fr 1fr 1fr;font-size:0.72rem}.feed-stats{grid-template-columns:1fr}.fs-cell{border-right:none;border-bottom:1px solid var(--border)}.si-label{display:none}.si-connector{min-width:30px}}
+@media(max-width:480px){.hero-ctas{flex-direction:column}.btn-gold,.btn-ghost{justify-content:center}.stats-row{grid-template-columns:1fr}.steps-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <span class="nav-logo-mark">📈</span>
+    <span class="grad-gold">SmartTrade</span><span style="color:var(--white)">HQ</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">Process</a></li>
+    <li><a href="#live">Live Feed</a></li>
+    <li><a href="#register">Get Started</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:1.2rem">
+    <div class="nav-pill"><span class="live-dot"></span>NY Session Live</div>
+    <a href="#register" class="btn-gold" style="padding:0.6rem 1.4rem;font-size:0.82rem">Get Started →</a>
+  </div>
+  <div class="hamburger" id="ham"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="mob-nav" id="mob">
+  <a href="#how"      onclick="mc()">How It Works</a>
+  <a href="#live"     onclick="mc()">Live Trade Feed</a>
+  <a href="#register" onclick="mc()">Register</a>
+  <a href="#register" class="btn-gold" onclick="mc()">Get Started — $400/mo</a>
+</div>
+
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-eyebrow reveal"><span class="live-dot"></span>Professional Forex Account Management</div>
+      <h1 class="hero-h1 reveal" style="transition-delay:0.08s">
+        <span class="outline-text">Trade</span><br>
+        <span class="grad-gold">Smarter.</span><br>
+        <span style="color:var(--white)">Profit.</span>
+      </h1>
+      <p class="hero-sub reveal" style="transition-delay:0.15s">Elite traders manage your MT5 account with institutional precision. You fund it — we grow it. Monthly profits delivered, zero experience needed.</p>
+      <div class="hero-ctas reveal" style="transition-delay:0.2s">
+        <a href="#register" class="btn-gold">Start Earning →</a>
+        <a href="#how" class="btn-ghost">How It Works</a>
+      </div>
+      <div class="hero-trust reveal" style="transition-delay:0.25s">
+        <div class="ht-item"><span class="ht-icon">✓</span> MT5 Platform</div>
+        <div class="ht-item"><span class="ht-icon">✓</span> $2,000 minimum</div>
+        <div class="ht-item"><span class="ht-icon">✓</span> Monthly profits</div>
+        <div class="ht-item"><span class="ht-icon">✓</span> Full transparency</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="scroll-hint-line"></div><span>Scroll</span></div>
+</section>
+
+<div id="stats">
+  <div class="stats-row">
+    <div class="stat-cell reveal"><div class="stat-pre">This Month</div><div class="stat-num g" data-target="103" data-suffix="+">0</div><div class="stat-label">Trades Executed</div></div>
+    <div class="stat-cell reveal" style="transition-delay:0.07s"><div class="stat-pre">Average</div><div class="stat-num w" data-target="58.4" data-suffix="%" data-dec="1">0</div><div class="stat-label">Win Rate</div></div>
+    <div class="stat-cell reveal" style="transition-delay:0.14s"><div class="stat-pre">Monthly P&amp;L</div><div class="stat-num g" data-prefix="$" data-target="924" data-suffix="">0</div><div class="stat-label">Average Return</div></div>
+    <div class="stat-cell reveal" style="transition-delay:0.21s"><div class="stat-pre">From</div><div class="stat-num w" data-prefix="$" data-target="2" data-suffix="K">0</div><div class="stat-label">Minimum Account</div></div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="section-wrap">
+    <div style="max-width:620px" class="reveal">
+      <div class="sec-eyebrow">Process</div>
+      <h2 class="sec-title">Up &amp; running in<br><span class="grad-gold">four steps.</span></h2>
+      <p class="sec-sub" style="margin-bottom:0">From registration to first trade in under 48 hours. Simple, secure, fully guided.</p>
+    </div>
+    <div class="steps-grid" id="stepsGrid">
+      <div class="step-card reveal"><div class="step-orb" data-n="1">🖊️</div><div class="step-title">Register &amp; Pay</div><div class="step-desc">Complete the secure form and pay the $400 monthly fee via USDT TRC20. Takes under 5 minutes.</div></div>
+      <div class="step-card reveal" style="transition-delay:0.1s"><div class="step-orb" data-n="2">🏦</div><div class="step-title">Fund Your MT5</div><div class="step-desc">Deposit a minimum $2,000 into your MT5 account at any regulated broker of your choice.</div></div>
+      <div class="step-card reveal" style="transition-delay:0.2s"><div class="step-orb" data-n="3">🔗</div><div class="step-title">Grant Access</div><div class="step-desc">Share your MT5 investor password. Trading-only access — no withdrawal permissions, ever.</div></div>
+      <div class="step-card reveal" style="transition-delay:0.3s"><div class="step-orb" data-n="4">💸</div><div class="step-title">Collect Profits</div><div class="step-desc">Sit back as our elite traders work your account. Monthly P&L statements to your inbox.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="live">
+  <div class="section-wrap">
+    <div class="live-header reveal">
+      <div>
+        <div class="sec-eyebrow" style="margin-bottom:0.8rem">Real Execution</div>
+        <h2 class="sec-title" style="margin-bottom:0.3rem">Live Trade <span class="grad-blue">Feed.</span></h2>
+        <p class="sec-sub" style="margin-bottom:0">Every trade executed on client accounts, in real time.</p>
+      </div>
+      <div class="live-badge"><span class="live-dot"></span> Streaming Live</div>
+    </div>
+    <div class="terminal reveal" style="transition-delay:0.1s">
+      <div class="terminal-bar">
+        <div class="term-dot"></div><div class="term-dot"></div><div class="term-dot"></div>
+        <span class="term-title">SMARTTRADEHQ — EXECUTION LOG v2.1 — MT5 BRIDGE</span>
+      </div>
+      <div class="feed-table">
+        <div class="feed-head"><span>Pair</span><span>Direction</span><span>Entry</span><span>Lot Size</span><span>SL / TP</span><span>P&amp;L</span><span>Status</span></div>
+        <div class="feed-body" id="feedBody"></div>
+      </div>
+      <div class="feed-stats">
+        <div class="fs-cell"><div><div class="fs-label">Session P&amp;L</div><div class="fs-val g" id="sessionPnl">+$0.00</div></div><div style="font-size:1.5rem;opacity:0.3">📊</div></div>
+        <div class="fs-cell"><div><div class="fs-label">Win / Loss Today</div><div class="fs-val gold" id="winLoss">0W / 0L</div></div><div style="font-size:1.5rem;opacity:0.3">🎯</div></div>
+        <div class="fs-cell"><div><div class="fs-label">Open Positions</div><div class="fs-val" style="color:var(--white)" id="openPos">0 Active</div></div><div style="font-size:1.5rem;opacity:0.3">⚡</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="register">
+  <div class="section-wrap">
+    <div style="max-width:680px;margin:0 auto">
+      <div style="text-align:center;margin-bottom:3.5rem" class="reveal">
+        <div class="sec-eyebrow">Onboarding</div>
+        <h2 class="sec-title">Register your<br><span class="grad-gold">account.</span></h2>
+        <p class="sec-sub" style="margin:0 auto">Three steps. Under 5 minutes. Your capital starts working from the next session.</p>
+      </div>
+      <div class="reg-wrap reveal" style="transition-delay:0.1s">
+        <div class="si-outer">
+          <div class="si-item active" id="si1"><div class="si-circle">1</div><div class="si-label">Details</div></div>
+          <div class="si-connector" id="sc1"></div>
+          <div class="si-item" id="si2"><div class="si-circle">2</div><div class="si-label">Payment</div></div>
+          <div class="si-connector" id="sc2"></div>
+          <div class="si-item" id="si3"><div class="si-circle">3</div><div class="si-label">Confirm</div></div>
+        </div>
+        <div class="form-shell">
+          <div class="f-err" id="fErr"></div>
+
+          <!-- STEP 1 -->
+          <div class="f-step on" id="fs1">
+            <div class="f-step-title">Tell us about yourself</div>
+            <div class="f-step-sub">All fields required. Your data is encrypted and never shared.</div>
+            <div class="f-grid">
+              <div class="f-group"><label class="f-label">Full Name</label><input type="text" id="fName" class="f-input" placeholder="John Doe"></div>
+              <div class="f-group"><label class="f-label">Email Address</label><input type="email" id="fEmail" class="f-input" placeholder="john@email.com"></div>
+            </div>
+            <div class="f-grid">
+              <div class="f-group"><label class="f-label">Phone Number</label><input type="tel" id="fPhone" class="f-input" placeholder="+1 234 567 8900"></div>
+              <div class="f-group"><label class="f-label">MT5 Account Number</label><input type="text" id="fMt5" class="f-input" placeholder="12345678"></div>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Country of Residence</label>
+              <select id="fCountry" class="f-input">
+                <option value="">— Select your country —</option>
+                <option>Australia</option><option>Bahrain</option><option>Bangladesh</option><option>Brazil</option><option>Canada</option><option>China</option><option>Egypt</option><option>France</option><option>Germany</option><option>Ghana</option><option>India</option><option>Indonesia</option><option>Italy</option><option>Japan</option><option>Jordan</option><option>Kazakhstan</option><option>Kenya</option><option>Kuwait</option><option>Malaysia</option><option>Mexico</option><option>Morocco</option><option>Netherlands</option><option>New Zealand</option><option>Nigeria</option><option>Norway</option><option>Oman</option><option>Pakistan</option><option>Philippines</option><option>Poland</option><option>Portugal</option><option>Qatar</option><option>Romania</option><option>Russia</option><option>Saudi Arabia</option><option>Senegal</option><option>Singapore</option><option>South Africa</option><option>South Korea</option><option>Spain</option><option>Sweden</option><option>Switzerland</option><option>Tanzania</option><option>Thailand</option><option>Turkey</option><option>Uganda</option><option>Ukraine</option><option>United Arab Emirates</option><option>United Kingdom</option><option>United States</option><option>Zimbabwe</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label class="f-label">MT5 Account Size (USD)</label>
+              <select id="fSize" class="f-input">
+                <option value="">— Select account size —</option>
+                <option>$2,000 – $4,999</option>
+                <option>$5,000 – $9,999</option>
+                <option>$10,000 – $24,999</option>
+                <option>$25,000 – $49,999</option>
+                <option>$50,000+</option>
+              </select>
+            </div>
+            <div class="f-nav"><div></div><button class="f-next" onclick="gotoStep(2)">Continue to Payment →</button></div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="f-step" id="fs2">
+            <div class="f-step-title">Complete your payment</div>
+            <div class="f-step-sub">Send exactly $400 USDT via TRC20 (Tron) network only. Do not use any other network.</div>
+            <div class="pay-shell">
+              <div class="pay-amt grad-gold">$400 USDT</div>
+              <div class="pay-sub">Monthly management fee — activates your account immediately after verification</div>
+              <div class="pay-network"><span style="width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block;box-shadow:0 0 6px var(--green)"></span> TRC20 Network (Tron) Only</div>
+              <div class="wallet-lbl">USDT Wallet Address</div>
+              <div class="wallet-row">
+                <div class="wallet-addr" id="wAddr">TAv6bQQSvxsF7ruk26qfNur9Sogofa5tWJ</div>
+                <button class="copy-btn" id="cpyBtn" onclick="cpyWallet()">📋 Copy</button>
+              </div>
+              <div class="pay-warn">⚠️ <strong>Critical:</strong> Only send USDT on TRC20. Sending via ERC20, BEP20, or any other network results in permanent, unrecoverable loss of funds.</div>
+            </div>
+            <div class="f-grid">
+              <div class="f-group"><label class="f-label">Transaction Hash / TxID</label><input type="text" id="fTx" class="f-input" placeholder="Paste your TRC20 TxID here"></div>
+              <div class="f-group"><label class="f-label">Date of Payment</label><input type="date" id="fDate" class="f-input"></div>
+            </div>
+            <div class="f-nav">
+              <button class="f-back" onclick="gotoStep(1)">← Back</button>
+              <button class="f-next" onclick="gotoStep(3)">Review Application →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="f-step" id="fs3">
+            <div class="f-step-title">Review &amp; submit</div>
+            <div class="f-step-sub" style="margin-bottom:1.5rem">Confirm your details below before submitting.</div>
+            <div id="revContent" style="margin-bottom:1.5rem"></div>
+            <div class="f-tos">By submitting you confirm all information is accurate and you agree to our Terms of Service and Risk Disclosure. Forex trading involves substantial risk. Past performance does not guarantee future results.</div>
+            <div class="f-nav">
+              <button class="f-back" onclick="gotoStep(2)">← Back</button>
+              <button class="f-next" id="subBtn" onclick="submitForm()">🚀 Submit Application</button>
+            </div>
+          </div>
+
+          <!-- SUCCESS -->
+          <div class="success-wrap" id="sucWrap">
+            <div class="suc-top">
+              <div class="suc-icon">🎉</div>
+              <div class="suc-title grad-gold">Application Submitted!</div>
+              <div class="suc-sub">Our team will verify your payment and contact you within 24 hours to complete your account setup.</div>
+            </div>
+            <div class="next-steps">
+              <div class="next-steps-label">// Next Steps</div>
+              <div class="ns-item"><div class="ns-num gold">1</div><div><div class="ns-title">Payment Verification</div><div class="ns-desc">We verify your USDT transaction on the Tron blockchain — typically under 2 hours.</div></div></div>
+              <div class="ns-item"><div class="ns-num dim">2</div><div><div class="ns-title">Account Setup Email</div><div class="ns-desc">You'll receive MT5 access instructions and your account manager contact.</div></div></div>
+              <div class="ns-item"><div class="ns-num grn">3</div><div><div class="ns-title">Trading Begins</div><div class="ns-desc">Your account goes live at the next session open. Monthly P&L statements to your inbox.</div></div></div>
+            </div>
+            <div class="suc-footer">
+              <span>📧 support@smarttradehq.com</span>
+              <span>💬 Telegram: @SmartTradeHQ</span>
+              <span>⏱ Response within 24 hours</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo-row">
+        <div class="footer-logo-mark">📈</div>
+        <span class="footer-logo-name"><span class="grad-gold">SmartTrade</span>HQ</span>
+      </div>
+      <p class="footer-desc">Professional Forex account management. Your capital, our expertise. Monthly profits, full transparency.</p>
+      <div class="socials">
+        <a href="#" class="soc">📱</a>
+        <a href="#" class="soc">✉️</a>
+        <a href="#" class="soc">💬</a>
+      </div>
+    </div>
+    <div class="f-col"><h4>Platform</h4><ul class="f-links"><li><a href="#how">How It Works</a></li><li><a href="#live">Live Feed</a></li><li><a href="#register">Get Started</a></li></ul></div>
+    <div class="f-col"><h4>Legal</h4><ul class="f-links"><li><a href="#">Terms of Service</a></li><li><a href="#">Risk Disclosure</a></li><li><a href="#">Privacy Policy</a></li></ul></div>
+    <div class="f-col"><h4>Contact</h4><ul class="f-links"><li><a href="#">Telegram</a></li><li><a href="#">Email Support</a></li><li><a href="#">FAQ</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p class="f-copy">© 2025 SmartTradeHQ. All rights reserved.</p>
+    <p class="f-disclaimer"><strong>Risk Warning:</strong> Forex trading involves substantial risk of loss and is not suitable for all investors. Past performance is not indicative of future results. Only invest what you can afford to lose.</p>
+  </div>
+</footer>
+
+<script>
+// ── MOBILE NAV ──────────────────────────────────────────
+function mc(){document.getElementById('mob').classList.remove('open')}
+document.getElementById('ham').addEventListener('click',()=>document.getElementById('mob').classList.toggle('open'));
+
+// ── NAV SCROLL ──────────────────────────────────────────
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>50));
+
+// ── REVEAL ──────────────────────────────────────────────
+const io = new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// ── STAT COUNTERS ────────────────────────────────────────
+function countUp(el){
+  const target=parseFloat(el.dataset.target);
+  const suffix=el.dataset.suffix||'';
+  const prefix=el.dataset.prefix||'';
+  const dec=parseInt(el.dataset.dec)||0;
+  const dur=1800,start=performance.now();
+  (function tick(now){
+    const p=Math.min((now-start)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    el.textContent=prefix+(target*ease).toFixed(dec)+suffix;
+    if(p<1)requestAnimationFrame(tick);
+  })(start);
+}
+const cio=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){countUp(e.target);cio.unobserve(e.target)}})},{threshold:0.5});
+document.querySelectorAll('.stat-num[data-target]').forEach(el=>cio.observe(el));
+
+// ── STEPS LIT ────────────────────────────────────────────
+const sg=document.getElementById('stepsGrid');
+const sio=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){sg.classList.add('lit');sg.querySelectorAll('.step-card').forEach((c,i)=>setTimeout(()=>c.classList.add('lit'),i*180));sio.unobserve(e.target)}})},{threshold:0.3});
+sio.observe(sg);
+
+// ── THREE.JS HERO ────────────────────────────────────────
+(function(){
+  const canvas=document.getElementById('hero-canvas');
+  let W=canvas.offsetWidth||innerWidth, H=canvas.offsetHeight||innerHeight;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(58,W/H,0.1,1000);
+  camera.position.set(0,0,13);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(W,H);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.2;
+
+  scene.add(new THREE.AmbientLight(0xffffff,0.55));
+  const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(6,8,6);scene.add(dl);
+  const gl=new THREE.PointLight(0xf5a623,6,55);gl.position.set(9,5,7);scene.add(gl);
+  const bl=new THREE.PointLight(0x0ea5e9,5,45);bl.position.set(-9,-4,-6);scene.add(bl);
+  const tl=new THREE.PointLight(0xffffff,2,28);tl.position.set(0,14,4);scene.add(tl);
+
+  // Stars
+  const sp=new Float32Array(1200*3);
+  for(let i=0;i<1200;i++){const r=150+Math.random()*280,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);sp[i*3]=r*Math.sin(ph)*Math.cos(th);sp[i*3+1]=r*Math.sin(ph)*Math.sin(th);sp[i*3+2]=r*Math.cos(ph)}
+  const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  const stars=new THREE.Points(sg2,new THREE.PointsMaterial({size:0.7,color:0xffffff,sizeAttenuation:true}));
+  scene.add(stars);
+
+  // Hero group — offset right so text can breathe on left
+  const hg=new THREE.Group();hg.position.x=3.5;scene.add(hg);
+
+  const sphere=new THREE.Mesh(
+    new THREE.SphereGeometry(2.5,64,64),
+    new THREE.MeshStandardMaterial({metalness:0.92,roughness:0.08,color:0xd0ddf5})
+  );hg.add(sphere);
+
+  const ring1=new THREE.Mesh(
+    new THREE.TorusGeometry(3.8,0.025,8,120),
+    new THREE.MeshStandardMaterial({color:0xf5a623,metalness:0.85,roughness:0.18,emissive:0xf5a623,emissiveIntensity:0.12})
+  );ring1.rotation.x=Math.PI/3;hg.add(ring1);
+
+  const ring2=new THREE.Mesh(
+    new THREE.TorusGeometry(4.8,0.018,8,120),
+    new THREE.MeshStandardMaterial({color:0x0ea5e9,metalness:0.85,roughness:0.18,emissive:0x0ea5e9,emissiveIntensity:0.18})
+  );ring2.rotation.x=-Math.PI/4;hg.add(ring2);
+
+  hg.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3.2,1),new THREE.MeshBasicMaterial({wireframe:true,color:0x0ea5e9,transparent:true,opacity:0.12})));
+  hg.add(new THREE.Mesh(new THREE.OctahedronGeometry(4.4,0),new THREE.MeshBasicMaterial({wireframe:true,color:0xf5a623,transparent:true,opacity:0.07})));
+
+  let t=0;
+  (function tick(){
+    requestAnimationFrame(tick);t+=0.008;
+    stars.rotation.y+=0.000042;
+    ring1.rotation.z+=0.003;ring2.rotation.z-=0.0022;
+    hg.rotation.y=Math.sin(t*0.28)*0.22;hg.rotation.x=Math.sin(t*0.18)*0.07;
+    sphere.scale.setScalar(1+Math.sin(t*0.65)*0.004);
+    renderer.render(scene,camera);
+  })();
+
+  window.addEventListener('resize',()=>{
+    W=canvas.offsetWidth;H=canvas.offsetHeight;
+    camera.aspect=W/H;camera.updateProjectionMatrix();renderer.setSize(W,H);
+  });
+})();
+
+// ── LIVE TRADE FEED ──────────────────────────────────────
+(function(){
+  const pairs=['EURUSD','GBPUSD','USDJPY','XAUUSD','GBPJPY','USDCAD','AUDUSD','NAS100','US30','USOIL'];
+  const meta={
+    EURUSD:{dec:4,spread:0.003},GBPUSD:{dec:4,spread:0.004},USDJPY:{dec:3,spread:0.3},
+    XAUUSD:{dec:2,spread:3.0},GBPJPY:{dec:3,spread:0.5},USDCAD:{dec:4,spread:0.004},
+    AUDUSD:{dec:4,spread:0.003},NAS100:{dec:1,spread:8.0},US30:{dec:1,spread:6.0},USOIL:{dec:2,spread:0.15}
+  };
+  const bases={EURUSD:1.0823,GBPUSD:1.2654,USDJPY:148.45,XAUUSD:2318.50,GBPJPY:188.60,USDCAD:1.3645,AUDUSD:0.6512,NAS100:17845.0,US30:38420.0,USOIL:78.45};
+
+  let pnl=0,wins=0,losses=0,opens=0;
+
+  function mkTrade(){
+    const pair=pairs[Math.floor(Math.random()*pairs.length)];
+    const m=meta[pair];const base=bases[pair];
+    const dir=Math.random()>0.5?'buy':'sell';
+    const entry=(base+(Math.random()-0.5)*m.spread*4).toFixed(m.dec);
+    const lot=[0.10,0.15,0.20,0.25,0.30,0.50][Math.floor(Math.random()*6)];
+    const isOpen=Math.random()>0.6;
+    const profit=isOpen?null:parseFloat(((Math.random()>0.56?1:-1)*(25+Math.random()*260)).toFixed(2));
+    const now=new Date();
+    const time=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const entryF=parseFloat(entry);
+    const sl=dir==='buy'?(entryF-m.spread*8).toFixed(m.dec):(entryF+m.spread*8).toFixed(m.dec);
+    const tp=dir==='buy'?(entryF+m.spread*16).toFixed(m.dec):(entryF-m.spread*16).toFixed(m.dec);
+    return{pair,dir,entry,lot,isOpen,profit,sl,tp,time};
+  }
+
+  function rowHTML(t){
+    const pStr=t.isOpen?'—':(t.profit>=0?'+$'+t.profit.toFixed(2):'-$'+Math.abs(t.profit).toFixed(2));
+    const pCls=t.isOpen?'':(t.profit>=0?'pos':'neg');
+    const stCls=t.isOpen?'open':'closed';
+    const sltp=t.isOpen?`— / —`:`${t.sl} / ${t.tp}`;
+    return`<div class="feed-row ${stCls}">
+      <span class="feed-pair">${t.pair}</span>
+      <span><span class="feed-dir ${t.dir}">${t.dir==='buy'?'▲ BUY':'▼ SELL'}</span></span>
+      <span style="color:var(--muted2);font-family:'Courier New',monospace;font-size:0.78rem">${t.entry}</span>
+      <span style="color:var(--white);font-weight:600">${t.lot}</span>
+      <span style="color:var(--muted);font-size:0.74rem;font-family:'Courier New',monospace">${sltp}</span>
+      <span class="feed-profit ${pCls}">${pStr}</span>
+      <span class="feed-status"><span class="feed-status-dot"></span>${t.isOpen?'OPEN':'CLOSED'} <span class="feed-time">${t.time}</span></span>
+    </div>`;
+  }
+
+  function updateStats(){
+    const sign=pnl>=0?'+':'';
+    const el=document.getElementById('sessionPnl');
+    el.textContent=`${sign}$${Math.abs(pnl).toFixed(2)}`;
+    el.style.color=pnl<0?'var(--red)':'';
+    el.className='fs-val '+(pnl>=0?'g':'');
+    document.getElementById('winLoss').textContent=`${wins}W / ${losses}L`;
+    document.getElementById('openPos').textContent=`${opens} Active`;
+  }
+
+  const body=document.getElementById('feedBody');
+  for(let i=0;i<9;i++){
+    const tr=mkTrade();
+    if(!tr.isOpen){pnl+=tr.profit;tr.profit>=0?wins++:losses++;}else opens++;
+    body.insertAdjacentHTML('beforeend',rowHTML(tr));
+  }
+  updateStats();
+
+  setInterval(()=>{
+    const tr=mkTrade();
+    if(!tr.isOpen){pnl+=tr.profit;tr.profit>=0?wins++:losses++;}else opens++;
+    const div=document.createElement('div');div.innerHTML=rowHTML(tr);
+    body.insertBefore(div.firstChild,body.firstChild);
+    while(body.children.length>13)body.removeChild(body.lastChild);
+    updateStats();
+  },3800);
+})();
+
+// ── FORM ────────────────────────────────────────────────
+function gotoStep(n){
+  const err=document.getElementById('fErr');err.style.display='none';
+  if(n===2){
+    const v=[document.getElementById('fName').value.trim(),document.getElementById('fEmail').value.trim(),document.getElementById('fPhone').value.trim(),document.getElementById('fMt5').value.trim(),document.getElementById('fCountry').value,document.getElementById('fSize').value];
+    if(v.some(x=>!x)){err.textContent='Please fill in all fields.';err.style.display='block';return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v[1])){err.textContent='Please enter a valid email address.';err.style.display='block';return}
+  }
+  if(n===3){
+    const tx=document.getElementById('fTx').value.trim(),dt=document.getElementById('fDate').value;
+    if(!tx||!dt){err.textContent='Please provide your transaction hash and payment date.';err.style.display='block';return}
+    const d={'Full Name':document.getElementById('fName').value,'Email':document.getElementById('fEmail').value,'Phone':document.getElementById('fPhone').value,'MT5 Account':document.getElementById('fMt5').value,'Country':document.getElementById('fCountry').value,'Account Size':document.getElementById('fSize').value,'TX Hash':tx,'Payment Date':dt,'Amount':'$400 USDT (TRC20)'};
+    document.getElementById('revContent').innerHTML=Object.entries(d).map(([k,v])=>`<div class="rev-row"><span class="rev-k">${k}</span><span class="rev-v">${v}</span></div>`).join('');
+  }
+  document.querySelectorAll('.f-step').forEach((el,i)=>el.classList.toggle('on',i+1===n));
+  ['si1','si2','si3'].forEach((id,i)=>{const el=document.getElementById(id);el.classList.remove('active','done');if(i+1===n)el.classList.add('active');else if(i+1<n)el.classList.add('done')});
+  ['sc1','sc2'].forEach((id,i)=>document.getElementById(id).classList.toggle('done',n>i+1));
+  document.querySelector('.form-shell').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function cpyWallet(){
+  navigator.clipboard.writeText('TAv6bQQSvxsF7ruk26qfNur9Sogofa5tWJ');
+  const btn=document.getElementById('cpyBtn');btn.textContent='✓ Copied!';btn.classList.add('ok');
+  setTimeout(()=>{btn.textContent='📋 Copy';btn.classList.remove('ok')},2500);
+}
+
+function submitForm(){
+  const btn=document.getElementById('subBtn');btn.disabled=true;btn.textContent='Submitting...';
+  setTimeout(()=>{
+    document.querySelector('.si-outer').style.display='none';
+    document.querySelector('.form-shell').innerHTML='';
+    const wrap=document.getElementById('sucWrap');
+    document.querySelector('.form-shell').replaceWith(wrap);
+    wrap.classList.add('show');
+  },1400);
+}
+</script>
+</body>
+</html>
